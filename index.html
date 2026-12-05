@@ -1,54 +1,169 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Color Palette Maker</title>
-<style>
-  body { background:#050910; color:#e8e8f2; font-family:sans-serif; text-align:center; margin:0; padding:24px; }
-  h1 { color:#6d4afe; }
-  input { background:#12162a; border:2px solid #4b2ec7; color:#fff; padding:10px; border-radius:8px; font-size:16px; width:160px; text-align:center; font-family:monospace; }
-  button { background:#6d4afe; color:#fff; border:none; padding:10px 18px; border-radius:8px; font-size:15px; cursor:pointer; margin-left:8px; }
-  button:hover { background:#4b2ec7; }
-  .row { display:flex; justify-content:center; gap:10px; margin-top:24px; flex-wrap:wrap; }
-  .swatch { width:110px; border-radius:10px; overflow:hidden; cursor:pointer; border:2px solid #23263d; }
-  .swatch .chip { height:80px; }
-  .swatch .hex { background:#12162a; padding:8px; font-family:monospace; font-size:13px; }
-  .hint { color:#8888aa; font-size:13px; margin-top:16px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Color Palette Maker | ElijahAmogsus</title>
+  <style>
+    :root {
+      --base: #1e1e2e; --mantle: #181825; --surface0: #313244;
+      --surface1: #45475a; --text: #cdd6f4; --subtext0: #a6adc8;
+      --accent: #89b4fa; --crust: #11111b;
+    }
+
+    * { box-sizing: border-box; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+
+    body {
+      margin: 0; min-height: 100vh; width: 100%; background-color: var(--base);
+      color: var(--text); font-family: monospace; display: flex; flex-direction: column;
+      align-items: center; padding: 25px 16px;
+    }
+
+    .theme-bar { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; align-items: center; }
+
+    .theme-btn, .accent-select {
+      background-color: var(--mantle); color: var(--text); border: 2px solid var(--surface1);
+      border-radius: 6px; padding: 6px 12px; font-family: monospace; font-weight: bold; cursor: pointer;
+    }
+
+    .theme-btn:hover, .theme-btn.active, .accent-select:hover, .accent-select:focus {
+      border-color: var(--accent); background-color: var(--surface0); outline: none;
+    }
+
+    h2 { color: var(--accent); margin-top: 0; text-align: center; font-size: clamp(1.3rem, 5vw, 1.6rem); }
+
+    .input-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+
+    #hexInput {
+      background-color: var(--mantle); color: var(--text); border: 2px solid var(--surface1);
+      border-radius: 6px; padding: 10px; font-family: monospace; font-size: 16px;
+      width: 150px; text-align: center; text-transform: lowercase;
+    }
+    #hexInput:focus { border-color: var(--accent); outline: none; }
+
+    .action-btn {
+      background: var(--accent); color: var(--crust); border: none; border-radius: 5px;
+      padding: 10px 16px; font-family: monospace; font-weight: bold; cursor: pointer;
+    }
+
+    .row { display: flex; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+
+    .swatch { width: 110px; border-radius: 8px; overflow: hidden; cursor: pointer; border: 2px solid var(--surface1); }
+    .swatch:hover { border-color: var(--accent); }
+    .swatch .chip { height: 80px; }
+    .swatch .hex { background: var(--surface0); color: var(--text); padding: 8px; font-family: monospace; font-size: 13px; text-align: center; }
+
+    .hint { color: var(--subtext0); font-size: 13px; margin-top: 16px; }
+
+    a.back { margin-top: 25px; color: var(--accent); text-decoration: none; font-weight: bold; }
+  </style>
 </head>
 <body>
-  <h1>🎨 Color Palette Maker</h1>
-  <input id="hex" placeholder="#6d4afe" maxlength="7" value="#6d4afe">
-  <button onclick="make()">Generate</button>
+  <div class="theme-bar">
+    <button class="theme-btn active" onclick="setTheme('mocha')">🌿 Mocha</button>
+    <button class="theme-btn" onclick="setTheme('macchiato')">🌺 Macchiato</button>
+    <button class="theme-btn" onclick="setTheme('frappe')">🪴 Frappé</button>
+    <button class="theme-btn" onclick="setTheme('latte')">🌻 Latte</button>
+    <select id="accentSelect" class="accent-select" onchange="setAccent(this.value)" aria-label="Accent Color">
+      <option value="rosewater">🌸 Rosewater</option>
+      <option value="flamingo">🦩 Flamingo</option>
+      <option value="pink">💖 Pink</option>
+      <option value="mauve">🔮 Mauve</option>
+      <option value="red">🍎 Red</option>
+      <option value="maroon">🍒 Maroon</option>
+      <option value="peach">🍑 Peach</option>
+      <option value="yellow">🍋 Yellow</option>
+      <option value="green">🍏 Green</option>
+      <option value="teal">🌊 Teal</option>
+      <option value="sky">☁️ Sky</option>
+      <option value="sapphire">💎 Sapphire</option>
+      <option value="blue" selected>💙 Blue</option>
+      <option value="lavender">🪻 Lavender</option>
+    </select>
+  </div>
+
+  <h2>🎨 Color Palette Maker</h2>
+
+  <div class="input-row">
+    <input id="hexInput" placeholder="#6d4afe" maxlength="7" value="#6d4afe">
+    <button class="action-btn" onclick="make()">Generate</button>
+  </div>
+
   <div class="row" id="row"></div>
   <div class="hint">Click a swatch to copy its hex code</div>
 
-<script>
-function shade(hex, f) {
-  const n = parseInt(hex.slice(1), 16);
-  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-  if (f <= 1) { r *= f; g *= f; b *= f; }
-  else { r += (255 - r) * (f - 1); g += (255 - g) * (f - 1); b += (255 - b) * (f - 1); }
-  const h = x => Math.round(Math.min(255, Math.max(0, x))).toString(16).padStart(2, "0");
-  return "#" + h(r) + h(g) + h(b);
-}
+  <a class="back" href="/">← Back to Dev Hub</a>
 
-function make() {
-  let hex = document.getElementById("hex").value.trim().toLowerCase();
-  if (!/^#[0-9a-f]{6}$/.test(hex)) { alert("Enter a valid hex like #6d4afe"); return; }
-  const row = document.getElementById("row");
-  row.innerHTML = "";
-  [0.25, 0.45, 0.7, 1, 1.25, 1.55].forEach(f => {
-    const c = shade(hex, f);
-    const d = document.createElement("div");
-    d.className = "swatch";
-    d.innerHTML = '<div class="chip" style="background:' + c + '"></div><div class="hex">' + c + '</div>';
-    d.onclick = () => { navigator.clipboard.writeText(c); d.querySelector(".hex").textContent = "Copied!"; setTimeout(() => d.querySelector(".hex").textContent = c, 800); };
-    row.appendChild(d);
-  });
-}
-make();
-</script>
+  <script>
+    const themes = {
+      mocha: {
+        base: '#1e1e2e', mantle: '#181825', surface0: '#313244', surface1: '#45475a', text: '#cdd6f4', subtext0: '#a6adc8', crust: '#11111b',
+        accents: { rosewater: '#f5e0dc', flamingo: '#f2cdcd', pink: '#f5c2e7', mauve: '#cba6f7', red: '#f38ba8', maroon: '#eba0ac', peach: '#fab387', yellow: '#f9e2af', green: '#a6e3a1', teal: '#94e2d5', sky: '#89dceb', sapphire: '#74c7ec', blue: '#89b4fa', lavender: '#b4befe' }
+      },
+      macchiato: {
+        base: '#24273a', mantle: '#1e2030', surface0: '#363a4f', surface1: '#494d64', text: '#cad3f5', subtext0: '#a5adcb', crust: '#181926',
+        accents: { rosewater: '#f4dbd6', flamingo: '#f0c6c6', pink: '#f5bde6', mauve: '#c6a0f6', red: '#ed8796', maroon: '#ee99a0', peach: '#f5a97f', yellow: '#eed49f', green: '#a6da95', teal: '#8bd5ca', sky: '#91d7e3', sapphire: '#7dc4e4', blue: '#8aadf4', lavender: '#b7bdf8' }
+      },
+      frappe: {
+        base: '#303446', mantle: '#292c3c', surface0: '#414559', surface1: '#51576d', text: '#c6d0f5', subtext0: '#a5adce', crust: '#232634',
+        accents: { rosewater: '#f2d5cf', flamingo: '#eebebe', pink: '#f4b8e4', mauve: '#ca9ee6', red: '#e78284', maroon: '#ea999c', peach: '#ef9f76', yellow: '#e5c890', green: '#a6d189', teal: '#81c8be', sky: '#99d1db', sapphire: '#85c1dc', blue: '#8caaee', lavender: '#babbf1' }
+      },
+      latte: {
+        base: '#eff1f5', mantle: '#e6e9ef', surface0: '#ccd0da', surface1: '#bcc0cc', text: '#4c4f69', subtext0: '#6c6f85', crust: '#eff1f5',
+        accents: { rosewater: '#dc8a78', flamingo: '#dd7878', pink: '#ea76cb', mauve: '#8839ef', red: '#d20f39', maroon: '#e64553', peach: '#fe640b', yellow: '#df8e1d', green: '#40a02b', teal: '#179299', sky: '#04a5e5', sapphire: '#209fb5', blue: '#1e66f5', lavender: '#7287fd' }
+      }
+    };
+
+    let currentTheme = localStorage.getItem('catppuccin-theme') || 'mocha';
+    let currentAccent = localStorage.getItem('catppuccin-accent') || 'blue';
+
+    function applyPalette() {
+      const p = themes[currentTheme] || themes.mocha;
+      const root = document.documentElement.style;
+      for (const [k, v] of Object.entries(p)) {
+        if (k !== 'accents') root.setProperty(`--${k}`, v);
+      }
+      root.setProperty('--accent', p.accents[currentAccent] || p.accents.blue);
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.getAttribute('onclick').includes(`'${currentTheme}'`)));
+      document.getElementById('accentSelect').value = currentAccent;
+    }
+
+    function setTheme(name) { currentTheme = name; localStorage.setItem('catppuccin-theme', name); applyPalette(); }
+    function setAccent(accent) { currentAccent = accent; localStorage.setItem('catppuccin-accent', accent); applyPalette(); }
+    applyPalette();
+
+    function shade(hex, f) {
+      const n = parseInt(hex.slice(1), 16);
+      let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      if (f <= 1) { r *= f; g *= f; b *= f; }
+      else { r += (255 - r) * (f - 1); g += (255 - g) * (f - 1); b += (255 - b) * (f - 1); }
+      const h = x => Math.round(Math.min(255, Math.max(0, x))).toString(16).padStart(2, "0");
+      return "#" + h(r) + h(g) + h(b);
+    }
+
+    function make() {
+      const hex = document.getElementById('hexInput').value.trim().toLowerCase();
+      if (!/^#[0-9a-f]{6}$/.test(hex)) { alert('Enter a valid hex like #6d4afe'); return; }
+      const row = document.getElementById('row');
+      row.innerHTML = '';
+      [0.25, 0.45, 0.7, 1, 1.25, 1.55].forEach(f => {
+        const c = shade(hex, f);
+        const d = document.createElement('div');
+        d.className = 'swatch';
+        d.innerHTML = `<div class="chip" style="background:${c}"></div><div class="hex">${c}</div>`;
+        d.onclick = () => {
+          navigator.clipboard.writeText(c);
+          d.querySelector('.hex').textContent = 'Copied!';
+          setTimeout(() => d.querySelector('.hex').textContent = c, 800);
+        };
+        row.appendChild(d);
+      });
+    }
+
+    document.getElementById('hexInput').addEventListener('input', e => {
+      if (/^#[0-9a-f]{6}$/.test(e.target.value.trim().toLowerCase())) make();
+    });
+    make();
+  </script>
 </body>
 </html>
